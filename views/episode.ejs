@@ -1,0 +1,373 @@
+<%- include('partials/header') %>
+
+<div class="mb-4 text-sm text-gray-400">
+  <a href="/" class="hover:text-animaster-cyan transition-colors">Ana Sayfa</a> / 
+  <a href="/anime/<%= anime._id %>" class="hover:text-animaster-cyan transition-colors"><%= anime.title %></a> / 
+  <span class="text-gray-200">Sezon <%= episode.seasonNumber %> - Bölüm <%= episode.episodeNumber %></span>
+</div>
+
+<div class="flex flex-col lg:flex-row gap-6">
+  <!-- Main Video Area -->
+  <div class="lg:col-span-3 w-full lg:w-3/4">
+    <div class="bg-animaster-gray p-4 rounded-lg shadow-lg mb-6">
+      <div class="flex justify-between items-center mb-4">
+        <h1 class="text-2xl font-bold text-white"><%= anime.title %> - <span class="text-animaster-cyan"><%= episode.episodeNumber %>. Bölüm</span></h1>
+        
+        <div class="flex space-x-2">
+          <% if(prevEpisode) { %>
+            <a href="/anime/<%= anime._id %>/watch/<%= prevEpisode._id %>" class="btn-secondary text-sm"><i class="fas fa-backward mr-1"></i> Önceki</a>
+          <% } %>
+          <% if(nextEpisode) { %>
+            <a href="/anime/<%= anime._id %>/watch/<%= nextEpisode._id %>" class="btn-primary text-sm">Sonraki <i class="fas fa-forward ml-1"></i></a>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Video Player Container -->
+      <div class="animaster-player-wrapper player-container" id="playerContainer">
+        <!-- Server Selection (Tabs) -->
+        <div class="flex bg-animaster-dark overflow-x-auto rounded-t-lg">
+          <% episode.videoSources.forEach((source, index) => { %>
+            <button class="server-btn px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors <%= index === 0 ? 'bg-animaster-purple text-white' : 'text-gray-400 hover:bg-gray-800' %>" 
+                    onclick="changeServer('<%= source.url %>', '<%= source.type %>', this)">
+              <i class="fas fa-server mr-1"></i> <%= source.serverName %>
+            </button>
+          <% }) %>
+        </div>
+
+        <!-- Video Frame -->
+        <div class="relative w-full aspect-video bg-black" id="videoFrameWrapper">
+          <!-- We will dynamically inject iframe or video tag here via JS -->
+        </div>
+
+        <!-- Custom Player Controls (Only for MP4) -->
+        <div id="customControls" class="animaster-player-controls hidden">
+          <div class="player-progress-container" id="progressContainer">
+            <div class="player-progress-filled" id="progressFilled"></div>
+          </div>
+          <div class="flex justify-between items-center text-white">
+            <div class="flex items-center space-x-4">
+              <button id="playPauseBtn" class="hover:text-animaster-cyan focus:outline-none"><i class="fas fa-play text-xl"></i></button>
+              <div class="flex items-center space-x-2 group">
+                <button id="muteBtn" class="hover:text-animaster-cyan focus:outline-none"><i class="fas fa-volume-up"></i></button>
+                <input type="range" id="volumeSlider" class="w-16 h-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer accent-animaster-cyan" min="0" max="1" step="0.1" value="1">
+              </div>
+              <span id="timeDisplay" class="text-xs font-mono">00:00 / 00:00</span>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+              <button id="cinemaBtn" class="hover:text-animaster-neon focus:outline-none tooltip" title="Sinema Modu"><i class="fas fa-lightbulb"></i></button>
+              <select id="speedSelect" class="bg-transparent border border-gray-600 rounded text-xs px-1 cursor-pointer outline-none hover:border-animaster-cyan">
+                <option value="0.25">0.25x</option>
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2.0x</option>
+              </select>
+              <button id="fullscreenBtn" class="hover:text-animaster-cyan focus:outline-none"><i class="fas fa-expand text-lg"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mt-4 flex justify-between items-center text-sm text-gray-400">
+        <span><i class="fas fa-eye mr-1"></i> <%= episode.viewCount %> görüntülenme</span>
+        <span class="text-animaster-neon cursor-pointer" onclick="document.getElementById('commentsSection').scrollIntoView({behavior: 'smooth'})"><i class="fas fa-comment mr-1"></i> <%= comments.length %> Yorum</span>
+      </div>
+    </div>
+
+    <!-- Comments Section -->
+    <div id="commentsSection" class="bg-animaster-gray p-6 rounded-lg shadow-lg">
+      <h3 class="text-xl font-bold mb-4 border-b border-gray-700 pb-2 text-white"><i class="fas fa-comments text-animaster-cyan mr-2"></i> Yorumlar</h3>
+      
+      <% if(locals.user) { %>
+        <form id="commentForm" class="mb-6">
+          <textarea id="commentText" class="input-field mb-2" rows="3" placeholder="Yorumunuzu yazın..." required></textarea>
+          <div class="flex justify-between items-center">
+            <label class="flex items-center cursor-pointer text-gray-400 text-sm hover:text-red-400 transition-colors">
+              <input type="checkbox" id="isSpoiler" class="mr-2 rounded accent-red-500">
+              Spoiler İçerir
+            </label>
+            <button type="submit" class="btn-primary">Gönder</button>
+          </div>
+        </form>
+      <% } else { %>
+        <div class="p-4 bg-animaster-dark border border-gray-700 rounded mb-6 text-center text-gray-400">
+          Yorum yapmak için <a href="/auth/login" class="text-animaster-cyan hover:underline">Giriş Yapın</a>
+        </div>
+      <% } %>
+
+      <div id="commentsList" class="space-y-4">
+        <% comments.forEach(comment => { %>
+          <div class="flex space-x-3 bg-animaster-dark p-4 rounded border border-gray-700">
+            <img src="<%= comment.userId.avatarUrl %>" class="w-10 h-10 rounded-full border border-gray-600">
+            <div class="flex-1">
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-bold text-animaster-neon"><%= comment.userId.username %></span>
+                <span class="text-xs text-gray-500"><%= new Date(comment.createdAt).toLocaleDateString('tr-TR') %></span>
+              </div>
+              <% if(comment.isSpoiler) { %>
+                <div class="relative bg-gray-900 border border-red-900/50 p-2 rounded cursor-pointer group" onclick="this.querySelector('p').classList.remove('blur-md'); this.querySelector('.spoiler-text').classList.add('hidden');">
+                  <div class="spoiler-text absolute inset-0 flex items-center justify-center font-bold text-red-500 z-10">SPOILER - GÖSTERMEK İÇİN TIKLA</div>
+                  <p class="text-gray-300 text-sm blur-md select-none transition-all"><%= comment.text %></p>
+                </div>
+              <% } else { %>
+                <p class="text-gray-300 text-sm"><%= comment.text %></p>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar: Episode List -->
+  <div class="lg:col-span-1 w-full lg:w-1/4">
+    <div class="bg-animaster-gray p-4 rounded-lg shadow-lg sticky top-24 max-h-[80vh] flex flex-col">
+      <h3 class="font-bold text-lg mb-3 text-white border-b border-gray-700 pb-2">Tüm Bölümler</h3>
+      <div class="overflow-y-auto pr-2 custom-scrollbar flex-1 space-y-2">
+        <% allEpisodes.forEach(ep => { %>
+          <a href="/anime/<%= anime._id %>/watch/<%= ep._id %>" class="block p-3 rounded transition-colors <%= ep._id.toString() === episode._id.toString() ? 'bg-animaster-purple text-white shadow-[0_0_10px_#9D4EDD]' : 'bg-animaster-dark text-gray-400 hover:bg-gray-700 hover:text-white' %>">
+            <div class="font-semibold text-sm">Bölüm <%= ep.episodeNumber %></div>
+            <div class="text-xs truncate opacity-80"><%= ep.title || 'Bölüm ' + ep.episodeNumber %></div>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="cinemaOverlay" class="cinema-mode-overlay"></div>
+
+<!-- Video Player Logic -->
+<script>
+  const videoSources = <%- JSON.stringify(episode.videoSources) %>;
+  const videoFrameWrapper = document.getElementById('videoFrameWrapper');
+  const customControls = document.getElementById('customControls');
+  
+  // Custom Player Elements
+  let videoEl = null;
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const progressContainer = document.getElementById('progressContainer');
+  const progressFilled = document.getElementById('progressFilled');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const volumeSlider = document.getElementById('volumeSlider');
+  const muteBtn = document.getElementById('muteBtn');
+  const speedSelect = document.getElementById('speedSelect');
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+  const playerContainer = document.getElementById('playerContainer');
+  const cinemaBtn = document.getElementById('cinemaBtn');
+  const cinemaOverlay = document.getElementById('cinemaOverlay');
+
+  let savedTime = <%= timeStopped || 0 %>;
+  let historySaveInterval;
+  
+  function changeServer(url, type, btnElement) {
+    // Update active button styling
+    if(btnElement) {
+      document.querySelectorAll('.server-btn').forEach(btn => {
+        btn.className = "server-btn px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors text-gray-400 hover:bg-gray-800";
+      });
+      btnElement.className = "server-btn px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors bg-animaster-purple text-white";
+    }
+
+    clearInterval(historySaveInterval);
+
+    if(type === 'embed') {
+      videoFrameWrapper.innerHTML = `<iframe src="${url}" allowfullscreen class="w-full h-full border-0"></iframe>`;
+      customControls.classList.add('hidden');
+      videoEl = null;
+    } else if (type === 'mp4') {
+      videoFrameWrapper.innerHTML = `<video src="${url}" class="w-full h-full object-contain" id="html5Video"></video>`;
+      customControls.classList.remove('hidden');
+      videoEl = document.getElementById('html5Video');
+      initCustomPlayer();
+    }
+  }
+
+  function initCustomPlayer() {
+    if(!videoEl) return;
+
+    // Load saved time
+    if(savedTime > 0) {
+      const wantToResume = confirm(`Kaldığınız yerden ( ${formatTime(savedTime)} ) devam etmek ister misiniz?`);
+      if(wantToResume) {
+        videoEl.currentTime = savedTime;
+      }
+    }
+
+    // Play/Pause
+    playPauseBtn.addEventListener('click', togglePlay);
+    videoEl.addEventListener('click', togglePlay);
+    
+    function togglePlay() {
+      if(videoEl.paused) {
+        videoEl.play();
+        playPauseBtn.innerHTML = '<i class="fas fa-pause text-xl"></i>';
+      } else {
+        videoEl.pause();
+        playPauseBtn.innerHTML = '<i class="fas fa-play text-xl"></i>';
+      }
+    }
+
+    // Progress Update
+    videoEl.addEventListener('timeupdate', () => {
+      const percent = (videoEl.currentTime / videoEl.duration) * 100;
+      progressFilled.style.width = `${percent}%`;
+      timeDisplay.textContent = `${formatTime(videoEl.currentTime)} / ${formatTime(videoEl.duration)}`;
+    });
+
+    // Scrubbing
+    progressContainer.addEventListener('click', (e) => {
+      const scrubTime = (e.offsetX / progressContainer.offsetWidth) * videoEl.duration;
+      videoEl.currentTime = scrubTime;
+    });
+
+    // Volume
+    volumeSlider.addEventListener('input', (e) => {
+      videoEl.volume = e.target.value;
+      updateMuteIcon();
+    });
+    muteBtn.addEventListener('click', () => {
+      videoEl.muted = !videoEl.muted;
+      updateMuteIcon();
+    });
+    function updateMuteIcon() {
+      if(videoEl.muted || videoEl.volume === 0) muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+      else if(videoEl.volume < 0.5) muteBtn.innerHTML = '<i class="fas fa-volume-down"></i>';
+      else muteBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+    }
+
+    // Speed
+    speedSelect.addEventListener('change', (e) => {
+      videoEl.playbackRate = parseFloat(e.target.value);
+    });
+
+    // Fullscreen
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        playerContainer.requestFullscreen().catch(err => {
+          console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      // Don't trigger if typing in textarea/input
+      if(e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+      if(e.code === 'Space') {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.code === 'KeyF') {
+        fullscreenBtn.click();
+      } else if (e.code === 'ArrowRight') {
+        videoEl.currentTime += 10;
+      } else if (e.code === 'ArrowLeft') {
+        videoEl.currentTime -= 10;
+      }
+    });
+
+    // Save History to Backend every 10 seconds
+    <% if(locals.user) { %>
+      historySaveInterval = setInterval(() => {
+        if(!videoEl.paused) {
+          fetch('/api/history', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              animeId: '<%= anime._id %>',
+              episodeId: '<%= episode._id %>',
+              timeStopped: Math.floor(videoEl.currentTime)
+            })
+          });
+        }
+      }, 10000);
+    <% } else { %>
+      // Save to localStorage if not logged in
+      historySaveInterval = setInterval(() => {
+        if(!videoEl.paused) {
+          localStorage.setItem('history_<%= episode._id %>', Math.floor(videoEl.currentTime));
+        }
+      }, 5000);
+    <% } %>
+  }
+
+  function formatTime(seconds) {
+    if(isNaN(seconds)) return '00:00';
+    const min = Math.floor(seconds / 60);
+    const sec = Math.floor(seconds % 60);
+    return `${min < 10 ? '0' : ''}${min}:${sec < 10 ? '0' : ''}${sec}`;
+  }
+
+  // Cinema Mode
+  cinemaBtn.addEventListener('click', () => {
+    cinemaOverlay.classList.toggle('active');
+    playerContainer.classList.toggle('cinema-active');
+    if(cinemaOverlay.classList.contains('active')) {
+      cinemaBtn.classList.add('text-animaster-neon');
+    } else {
+      cinemaBtn.classList.remove('text-animaster-neon');
+    }
+  });
+
+  // Initialize first source
+  if(videoSources.length > 0) {
+    changeServer(videoSources[0].url, videoSources[0].type, null);
+  }
+
+  // Handle Comment Submission
+  const commentForm = document.getElementById('commentForm');
+  if(commentForm) {
+    commentForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = document.getElementById('commentText').value;
+      const isSpoiler = document.getElementById('isSpoiler').checked;
+      
+      try {
+        const res = await fetch('/api/comment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            episodeId: '<%= episode._id %>',
+            text,
+            isSpoiler
+          })
+        });
+        const data = await res.json();
+        if(data.success) {
+          // Add to top of list visually
+          const list = document.getElementById('commentsList');
+          const commentHtml = `
+            <div class="flex space-x-3 bg-animaster-dark p-4 rounded border border-gray-700 animate-[pulse_1s_ease-in-out]">
+              <img src="${data.comment.userId.avatarUrl}" class="w-10 h-10 rounded-full border border-gray-600">
+              <div class="flex-1">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-bold text-animaster-neon">${data.comment.userId.username}</span>
+                  <span class="text-xs text-gray-500">Şimdi</span>
+                </div>
+                ${isSpoiler ? 
+                  `<div class="relative bg-gray-900 border border-red-900/50 p-2 rounded cursor-pointer group" onclick="this.querySelector('p').classList.remove('blur-md'); this.querySelector('.spoiler-text').classList.add('hidden');">
+                    <div class="spoiler-text absolute inset-0 flex items-center justify-center font-bold text-red-500 z-10">SPOILER - GÖSTERMEK İÇİN TIKLA</div>
+                    <p class="text-gray-300 text-sm blur-md select-none transition-all">${text}</p>
+                  </div>` : 
+                  `<p class="text-gray-300 text-sm">${text}</p>`
+                }
+              </div>
+            </div>
+          `;
+          list.insertAdjacentHTML('afterbegin', commentHtml);
+          document.getElementById('commentText').value = '';
+          document.getElementById('isSpoiler').checked = false;
+        }
+      } catch(err) {
+        console.error(err);
+      }
+    });
+  }
+</script>
+
+<%- include('partials/footer') %>

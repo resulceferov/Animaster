@@ -1,0 +1,57 @@
+  </main>
+  
+  <footer class="bg-animaster-gray border-t border-gray-800 text-center py-6 mt-12">
+    <p class="text-gray-400">&copy; <%= new Date().getFullYear() %> <%= settings?.siteName || 'Animaster' %>. Tüm hakları saklıdır.</p>
+    <div class="mt-2 space-x-4">
+      <a href="#" class="text-gray-400 hover:text-animaster-cyan transition-colors"><i class="fab fa-twitter"></i></a>
+      <a href="#" class="text-gray-400 hover:text-animaster-cyan transition-colors"><i class="fab fa-discord"></i></a>
+    </div>
+  </footer>
+
+  <script>
+    // Live Search Logic
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+
+    if(searchInput) {
+      searchInput.addEventListener('input', async (e) => {
+        const query = e.target.value;
+        if(query.length < 2) {
+          searchResults.classList.add('hidden');
+          return;
+        }
+
+        try {
+          const res = await fetch(`/api/search?q=${query}`);
+          const data = await res.json();
+          
+          if(data.success && data.results.length > 0) {
+            searchResults.innerHTML = data.results.map(anime => `
+              <a href="/anime/${anime._id}" class="flex items-center p-3 hover:bg-animaster-dark border-b border-gray-700 transition-colors">
+                <img src="${anime.coverImage}" class="w-10 h-14 object-cover rounded mr-3">
+                <div>
+                  <h4 class="font-semibold text-white text-sm">${anime.title}</h4>
+                  <span class="text-xs text-gray-400">${anime.releaseYear || ''} • <i class="fas fa-star text-yellow-500"></i> ${anime.malRating || '?'}</span>
+                </div>
+              </a>
+            `).join('');
+            searchResults.classList.remove('hidden');
+          } else {
+            searchResults.innerHTML = '<div class="p-3 text-gray-400 text-sm">Sonuç bulunamadı.</div>';
+            searchResults.classList.remove('hidden');
+          }
+        } catch(err) {
+          console.error(err);
+        }
+      });
+
+      // Hide results when clicking outside
+      document.addEventListener('click', (e) => {
+        if(!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+          searchResults.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-animaster-dark text-gray-200 font-sans;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-animaster-purple hover:bg-animaster-neon text-white font-semibold py-2 px-4 rounded transition-colors duration-300;
+  }
+  .btn-secondary {
+    @apply bg-animaster-cyan hover:bg-animaster-teal text-animaster-dark font-semibold py-2 px-4 rounded transition-colors duration-300;
+  }
+  .input-field {
+    @apply bg-animaster-gray border border-gray-700 text-white rounded focus:outline-none focus:border-animaster-cyan focus:ring-1 focus:ring-animaster-cyan w-full py-2 px-3;
+  }
+  .card {
+    @apply bg-animaster-gray rounded-lg shadow-lg overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-animaster-purple/50;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0C10; 
+}
+::-webkit-scrollbar-thumb {
+  background: #1F2833; 
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9D4EDD; 
+}
+
+/* Video Player Custom Styles */
+.animaster-player-wrapper {
+  position: relative;
+  width: 100%;
+  background: #000;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(157, 78, 221, 0.3);
+}
+
+.animaster-player-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+  padding: 20px 15px 10px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.animaster-player-wrapper:hover .animaster-player-controls {
+  opacity: 1;
+}
+
+.player-progress-container {
+  width: 100%;
+  height: 5px;
+  background: rgba(255,255,255,0.3);
+  cursor: pointer;
+  margin-bottom: 10px;
+  border-radius: 5px;
+}
+
+.player-progress-filled {
+  height: 100%;
+  background: #66FCF1;
+  width: 0%;
+  border-radius: 5px;
+  transition: width 0.1s;
+}
+
+.cinema-mode-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.9);
+  z-index: 40;
+  display: none;
+}
+.cinema-mode-overlay.active {
+  display: block;
+}
+.player-container.cinema-active {
+  position: relative;
+  z-index: 50;
+}

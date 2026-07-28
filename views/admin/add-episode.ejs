@@ -1,0 +1,102 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="ml-64 p-8">
+  <div class="mb-4 text-sm text-gray-400">
+    <a href="/admin/animes" class="hover:text-animaster-cyan">İçerik Yönetimi</a> / <span class="text-gray-200"><%= anime.title %></span>
+  </div>
+
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="text-3xl font-bold text-white"><i class="fas fa-video text-animaster-cyan mr-3"></i> <%= anime.title %> - Bölüm Yönetimi</h1>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Add Episode Form -->
+    <div class="bg-animaster-gray p-6 rounded-xl shadow-lg border border-gray-700">
+      <h2 class="text-xl font-bold text-white mb-6 border-b border-gray-700 pb-2">Yeni Bölüm Ekle</h2>
+      
+      <form action="/admin/anime/<%= anime._id %>/episodes" method="POST">
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-gray-400 text-sm font-bold mb-2">Sezon No</label>
+            <input type="number" name="seasonNumber" value="1" required class="input-field" min="1">
+          </div>
+          <div>
+            <label class="block text-gray-400 text-sm font-bold mb-2">Bölüm No</label>
+            <input type="number" name="episodeNumber" required class="input-field" min="1">
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <label class="block text-gray-400 text-sm font-bold mb-2">Bölüm Başlığı (Opsiyonel)</label>
+          <input type="text" name="title" class="input-field" placeholder="Örn: Büyük Savaşın Başlangıcı">
+        </div>
+
+        <h3 class="text-sm font-bold text-animaster-neon mb-3 uppercase tracking-wider">Video Kaynakları</h3>
+        
+        <!-- Server 1 -->
+        <div class="bg-animaster-dark p-4 rounded border border-gray-700 mb-4">
+          <h4 class="text-gray-300 font-semibold mb-3">Server 1</h4>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="block text-gray-500 text-xs font-bold mb-1">URL (MP4 Link veya Embed iframe src)</label>
+              <input type="text" name="server1Url" required class="input-field text-sm">
+            </div>
+            <div>
+              <label class="block text-gray-500 text-xs font-bold mb-1">Tür</label>
+              <select name="server1Type" class="input-field text-sm">
+                <option value="embed">Embed (iframe)</option>
+                <option value="mp4">Özel Player (MP4)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Server 2 (Optional) -->
+        <div class="bg-animaster-dark p-4 rounded border border-gray-700 mb-6">
+          <h4 class="text-gray-300 font-semibold mb-3">Server 2 (Opsiyonel)</h4>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="block text-gray-500 text-xs font-bold mb-1">URL</label>
+              <input type="text" name="server2Url" class="input-field text-sm">
+            </div>
+            <div>
+              <label class="block text-gray-500 text-xs font-bold mb-1">Tür</label>
+              <select name="server2Type" class="input-field text-sm">
+                <option value="embed">Embed (iframe)</option>
+                <option value="mp4">Özel Player (MP4)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary w-full"><i class="fas fa-save mr-2"></i> Bölümü Kaydet</button>
+      </form>
+    </div>
+
+    <!-- Existing Episodes List -->
+    <div class="bg-animaster-gray p-6 rounded-xl shadow-lg border border-gray-700">
+      <h2 class="text-xl font-bold text-white mb-6 border-b border-gray-700 pb-2">Ekli Bölümler (<%= episodes.length %>)</h2>
+      
+      <div class="space-y-3 max-h-[600px] overflow-y-auto custom-scrollbar pr-2">
+        <% if(episodes.length > 0) { %>
+          <% episodes.forEach(ep => { %>
+            <div class="flex items-center justify-between bg-animaster-dark p-3 rounded border border-gray-700">
+              <div>
+                <span class="font-bold text-animaster-cyan mr-2">S<%= ep.seasonNumber %> - B<%= ep.episodeNumber %></span>
+                <span class="text-gray-300 text-sm"><%= ep.title || 'İsimsiz' %></span>
+              </div>
+              <div class="text-xs text-gray-500">
+                <%= ep.videoSources.length %> Kaynak
+              </div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <p class="text-gray-500 text-center py-4">Henüz bölüm eklenmemiş.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

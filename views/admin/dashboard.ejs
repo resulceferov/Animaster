@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="ml-64 p-8">
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="text-3xl font-bold text-white"><i class="fas fa-tachometer-alt text-animaster-cyan mr-3"></i> Dashboard</h1>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-gradient-to-br from-animaster-gray to-animaster-dark p-6 rounded-xl shadow-lg border border-gray-700">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-gray-400 text-sm font-semibold uppercase tracking-wider mb-1">Toplam Kullanıcı</p>
+          <h3 class="text-4xl font-bold text-white"><%= stats.userCount %></h3>
+        </div>
+        <div class="w-12 h-12 rounded-full bg-animaster-purple/20 flex items-center justify-center">
+          <i class="fas fa-users text-2xl text-animaster-neon"></i>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-gradient-to-br from-animaster-gray to-animaster-dark p-6 rounded-xl shadow-lg border border-gray-700">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-gray-400 text-sm font-semibold uppercase tracking-wider mb-1">Toplam Anime</p>
+          <h3 class="text-4xl font-bold text-white"><%= stats.animeCount %></h3>
+        </div>
+        <div class="w-12 h-12 rounded-full bg-animaster-cyan/20 flex items-center justify-center">
+          <i class="fas fa-film text-2xl text-animaster-cyan"></i>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-gradient-to-br from-animaster-gray to-animaster-dark p-6 rounded-xl shadow-lg border border-gray-700">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-gray-400 text-sm font-semibold uppercase tracking-wider mb-1">Toplam Bölüm</p>
+          <h3 class="text-4xl font-bold text-white"><%= stats.episodeCount %></h3>
+        </div>
+        <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center">
+          <i class="fas fa-play-circle text-2xl text-blue-400"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity placeholder -->
+  <div class="bg-animaster-gray rounded-xl shadow-lg p-6 border border-gray-700">
+    <h3 class="text-lg font-bold text-white border-b border-gray-700 pb-3 mb-4">Hoş Geldiniz!</h3>
+    <p class="text-gray-300">Sol menüyü kullanarak site içeriklerini yönetebilir, Jikan API ile saniyeler içinde yeni animeler ekleyebilir ve site ayarlarını güncelleyebilirsiniz.</p>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,91 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="ml-64 p-8">
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="text-3xl font-bold text-white"><i class="fas fa-magic text-animaster-neon mr-3"></i> Jikan API ile Anime Ekle</h1>
+  </div>
+
+  <div class="bg-animaster-gray p-8 rounded-xl shadow-lg border border-gray-700 max-w-2xl">
+    <div class="mb-6">
+      <p class="text-gray-300 mb-4 text-sm leading-relaxed bg-blue-900/30 p-4 rounded border border-blue-800">
+        <i class="fas fa-info-circle text-animaster-cyan mr-2"></i>Sadece animenin adını girin. Sistem MyAnimeList (Jikan API) üzerinden kapak resmi, konusu, türleri, yayın yılı, puanı ve diğer tüm bilgileri otomatik olarak çekecek ve veritabanınıza kaydedecektir.
+      </p>
+      
+      <div id="alertBox" class="hidden mb-4 p-4 rounded border"></div>
+
+      <div class="flex space-x-4">
+        <input type="text" id="animeName" placeholder="Örn: Naruto, Attack on Titan..." class="input-field flex-1" required>
+        <button id="fetchBtn" class="btn-primary w-40 flex items-center justify-center">
+          <i class="fas fa-cloud-download-alt mr-2"></i> Çek ve Ekle
+        </button>
+      </div>
+    </div>
+
+    <!-- Preview Area -->
+    <div id="previewArea" class="hidden mt-8 border-t border-gray-700 pt-6">
+      <h3 class="font-bold text-lg mb-4 text-animaster-cyan">Başarıyla Eklendi!</h3>
+      <div class="flex flex-col md:flex-row gap-6">
+        <img id="pCover" src="" class="w-32 h-48 object-cover rounded shadow-lg border border-gray-600">
+        <div>
+          <h4 id="pTitle" class="text-xl font-bold text-white mb-1"></h4>
+          <p id="pStats" class="text-xs text-gray-400 mb-3"></p>
+          <p id="pSynopsis" class="text-sm text-gray-300 line-clamp-4"></p>
+          <a id="pLink" href="#" class="inline-block mt-4 text-animaster-purple hover:text-animaster-neon text-sm font-semibold">Detaylara Git <i class="fas fa-arrow-right ml-1"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const fetchBtn = document.getElementById('fetchBtn');
+  const animeNameInput = document.getElementById('animeName');
+  const alertBox = document.getElementById('alertBox');
+  const previewArea = document.getElementById('previewArea');
+
+  fetchBtn.addEventListener('click', async () => {
+    const animeName = animeNameInput.value.trim();
+    if(!animeName) return;
+
+    fetchBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> İşleniyor...';
+    fetchBtn.disabled = true;
+    alertBox.className = 'hidden mb-4 p-4 rounded border';
+
+    try {
+      const res = await fetch('/admin/anime/jikan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ animeName })
+      });
+      const data = await res.json();
+
+      if(data.success) {
+        alertBox.className = 'mb-4 p-4 rounded border bg-green-900/30 border-green-800 text-green-400';
+        alertBox.innerHTML = `<i class="fas fa-check-circle mr-2"></i> ${data.message}`;
+        
+        // Show Preview
+        document.getElementById('pCover').src = data.data.coverImage;
+        document.getElementById('pTitle').innerText = data.data.title;
+        document.getElementById('pStats').innerHTML = `<strong>Stüdyo:</strong> ${data.data.studio} | <strong>Puan:</strong> ${data.data.malRating} | <strong>Durum:</strong> ${data.data.status}`;
+        document.getElementById('pSynopsis').innerText = data.data.synopsis;
+        document.getElementById('pLink').href = `/anime/${data.data._id}`;
+        
+        previewArea.classList.remove('hidden');
+        animeNameInput.value = '';
+      } else {
+        alertBox.className = 'mb-4 p-4 rounded border bg-red-900/30 border-red-800 text-red-400';
+        alertBox.innerHTML = `<i class="fas fa-exclamation-circle mr-2"></i> ${data.message}`;
+        previewArea.classList.add('hidden');
+      }
+    } catch(err) {
+      alertBox.className = 'mb-4 p-4 rounded border bg-red-900/30 border-red-800 text-red-400';
+      alertBox.innerHTML = `<i class="fas fa-exclamation-circle mr-2"></i> Bir hata oluştu.`;
+    } finally {
+      fetchBtn.innerHTML = '<i class="fas fa-cloud-download-alt mr-2"></i> Çek ve Ekle';
+      fetchBtn.disabled = false;
+    }
+  });
+</script>
+
+<%- include('../partials/footer') %>

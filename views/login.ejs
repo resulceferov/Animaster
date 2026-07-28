@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+
+<div class="max-w-md mx-auto mt-10 bg-animaster-gray p-8 rounded-lg shadow-[0_0_20px_rgba(102,252,241,0.2)]">
+  <h2 class="text-3xl font-bold text-center mb-6 text-white">Giriş Yap</h2>
+  
+  <% if(locals.error) { %>
+    <div class="bg-red-500/20 border border-red-500 text-red-300 p-3 rounded mb-4 text-sm">
+      <%= error %>
+    </div>
+  <% } %>
+
+  <form action="/auth/login" method="POST">
+    <div class="mb-4">
+      <label class="block text-gray-400 text-sm font-bold mb-2" for="email">E-posta</label>
+      <input type="email" id="email" name="email" required class="input-field" placeholder="E-posta adresiniz">
+    </div>
+    <div class="mb-6">
+      <label class="block text-gray-400 text-sm font-bold mb-2" for="password">Şifre</label>
+      <input type="password" id="password" name="password" required class="input-field" placeholder="Şifreniz">
+    </div>
+    <button type="submit" class="w-full btn-primary py-3 rounded-lg shadow-lg font-bold text-lg">Giriş Yap</button>
+  </form>
+  
+  <p class="mt-4 text-center text-gray-400 text-sm">
+    Hesabınız yok mu? <a href="/auth/register" class="text-animaster-cyan hover:underline">Kayıt Ol</a>
+  </p>
+</div>
+
+<%- include('partials/footer') %>

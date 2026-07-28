@@ -1,0 +1,23 @@
+<div class="w-64 bg-animaster-gray h-screen fixed top-0 left-0 border-r border-gray-800 shadow-xl z-40 flex flex-col pt-16">
+  <div class="p-6">
+    <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4">Admin Menü</h3>
+    <nav class="space-y-2">
+      <a href="/admin/dashboard" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-animaster-dark px-4 py-3 rounded-lg transition-colors <%= title === 'Admin Dashboard' ? 'bg-animaster-dark text-white border-l-4 border-animaster-purple' : '' %>">
+        <i class="fas fa-chart-line w-5 text-center"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="/admin/animes" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-animaster-dark px-4 py-3 rounded-lg transition-colors <%= title === 'Animeleri Yönet' || title === 'Bölüm Ekle' ? 'bg-animaster-dark text-white border-l-4 border-animaster-cyan' : '' %>">
+        <i class="fas fa-film w-5 text-center"></i>
+        <span>İçerik Yönetimi</span>
+      </a>
+      <a href="/admin/anime/add" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-animaster-dark px-4 py-3 rounded-lg transition-colors <%= title === 'Yeni Anime Ekle' ? 'bg-animaster-dark text-white border-l-4 border-animaster-neon' : '' %>">
+        <i class="fas fa-plus w-5 text-center"></i>
+        <span>Anime Ekle (Jikan)</span>
+      </a>
+      <a href="/admin/settings" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-animaster-dark px-4 py-3 rounded-lg transition-colors <%= title === 'Site Ayarları' ? 'bg-animaster-dark text-white border-l-4 border-animaster-purple' : '' %>">
+        <i class="fas fa-cog w-5 text-center"></i>
+        <span>Site Ayarları</span>
+      </a>
+    </nav>
+  </div>
+</div>

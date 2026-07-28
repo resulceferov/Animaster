@@ -1,0 +1,56 @@
+<%- include('partials/header') %>
+
+<section class="mb-12">
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-3xl font-bold border-l-4 border-animaster-purple pl-4 text-white">Yeni Eklenenler</h2>
+  </div>
+  
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+    <% if(latestAnimes && latestAnimes.length > 0) { %>
+      <% latestAnimes.forEach(anime => { %>
+        <a href="/anime/<%= anime._id %>" class="group block relative overflow-hidden rounded-lg shadow-lg aspect-[2/3] transform transition-transform duration-300 hover:scale-105 hover:shadow-[0_0_15px_#9D4EDD]">
+          <img src="<%= anime.coverImage %>" alt="<%= anime.title %>" class="w-full h-full object-cover transition-opacity duration-300 group-hover:opacity-80">
+          <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black via-black/70 to-transparent p-4 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+            <h3 class="text-white font-semibold truncate"><%= anime.title %></h3>
+            <div class="flex justify-between text-xs mt-1 text-gray-300">
+              <span><%= anime.releaseYear || 'Belirsiz' %></span>
+              <span><i class="fas fa-star text-yellow-500"></i> <%= anime.malRating || '?' %></span>
+            </div>
+          </div>
+          <div class="absolute top-2 right-2 bg-animaster-purple text-white text-xs font-bold px-2 py-1 rounded shadow">
+            <%= anime.status %>
+          </div>
+        </a>
+      <% }) %>
+    <% } else { %>
+      <p class="text-gray-400">Henüz anime eklenmemiş.</p>
+    <% } %>
+  </div>
+</section>
+
+<section class="mb-12">
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-3xl font-bold border-l-4 border-animaster-cyan pl-4 text-white">En Popüler Animeler</h2>
+  </div>
+  
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+    <% if(popularAnimes && popularAnimes.length > 0) { %>
+      <% popularAnimes.forEach(anime => { %>
+        <a href="/anime/<%= anime._id %>" class="group block relative overflow-hidden rounded-lg shadow-lg aspect-[2/3] transform transition-transform duration-300 hover:scale-105 hover:shadow-[0_0_15px_#66FCF1]">
+          <img src="<%= anime.coverImage %>" alt="<%= anime.title %>" class="w-full h-full object-cover transition-opacity duration-300 group-hover:opacity-80">
+          <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black via-black/70 to-transparent p-4 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+            <h3 class="text-white font-semibold truncate"><%= anime.title %></h3>
+            <div class="flex justify-between text-xs mt-1 text-gray-300">
+              <span><%= anime.totalEpisodes ? anime.totalEpisodes + ' Bölüm' : '' %></span>
+              <span><i class="fas fa-star text-yellow-500"></i> <%= anime.malRating || '?' %></span>
+            </div>
+          </div>
+        </a>
+      <% }) %>
+    <% } else { %>
+      <p class="text-gray-400">Henüz anime eklenmemiş.</p>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
